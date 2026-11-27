@@ -19,7 +19,7 @@ type taskLLMResolution struct {
 
 func (s *Server) resolutionFromProfile(p *db.LLMProfile, source string) taskLLMResolution {
 	if p == nil {
-		return taskLLMResolution{Source: source, Reason: "LLM 配置不存在"}
+		return taskLLMResolution{Source: source, Reason: "LLM Konfigurasi tidak ada"}
 	}
 	id := p.ID
 	result := taskLLMResolution{
@@ -30,11 +30,11 @@ func (s *Server) resolutionFromProfile(p *db.LLMProfile, source string) taskLLMR
 		Source:    source,
 	}
 	if p.APIKey == "" {
-		result.Reason = "LLM 配置未设置 API Key"
+		result.Reason = "LLM Konfigurasi belum pengaturan API Key"
 		return result
 	}
 	if _, _, ok := s.providerForProfile(p.ID); !ok {
-		result.Reason = "LLM 配置格式或参数无效"
+		result.Reason = "LLM gaya format Konfigurasi atau Parameter Tidak valid"
 		return result
 	}
 	result.Available = true
@@ -67,7 +67,7 @@ func (s *Server) resolveTaskRoleLLM(t *Task, agentKey string) (taskLLMResolution
 	state := t.llmStateSnapshot()
 	if len(state.ProfileIDs) > 0 {
 		if state.ActiveID == nil {
-			return taskLLMResolution{Source: "task_chain", Reason: "任务 LLM 配置链额度已耗尽"}, nil
+			return taskLLMResolution{Source: "task_chain", Reason: "Tugas LLM derajat jumlah rantai Konfigurasi sudah habis"}, nil
 		}
 		p, err := s.m.pg.ProfileByID(*state.ActiveID)
 		if err != nil {
@@ -90,14 +90,14 @@ func (s *Server) resolveTaskRoleLLM(t *Task, agentKey string) (taskLLMResolution
 	s.cfgMu.Unlock()
 	if on {
 		if name == "" {
-			name = "全局配置"
+			name = "Konfigurasi situasi semua"
 		}
 		return taskLLMResolution{
 			Name: name, Format: cfg.Provider(), Model: cfg.Model,
 			Source: "environment", Available: true,
 		}, nil
 	}
-	return taskLLMResolution{Source: "global", Reason: "没有可用的 LLM 配置"}, nil
+	return taskLLMResolution{Source: "global", Reason: "Tidak ada Tersedia LLM Konfigurasi"}, nil
 }
 
 func (s *Server) taskLLMResolutionHandler(w http.ResponseWriter, r *http.Request) {

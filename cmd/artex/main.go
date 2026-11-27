@@ -37,8 +37,8 @@ const banner = `
 // printBanner writes the startup banner + version/runtime info to stdout.
 func printBanner(addr string) {
 	fmt.Print(banner)
-	fmt.Println("  AI 自主渗透测试系统")
-	fmt.Printf("  版本 %s  ·  %s/%s  ·  %s  ·  监听 %s\n\n",
+	fmt.Println("AI Sistem Pengujian Penetrasi utama sendiri")
+	fmt.Printf("versi %s · %s /%s · %s · dengar pantau %s \\n \\n",
 		version, runtime.GOOS, runtime.GOARCH, runtime.Version(), addr)
 }
 

@@ -89,7 +89,7 @@ function JudgeSparkbars({ daily }: { daily: JudgeDayUsage[] }) {
         return (
           <div
             key={d.date}
-            title={`${d.date} · ${d.calls} 次 · ${fmtTokens(total)} tokens`}
+            title={`${d.date} · ${d.calls} kali · ${fmtTokens(total)} tokens`}
             className="min-w-[2px] flex-1 rounded-sm bg-violet-500/60 hover:bg-violet-500"
             style={{ height: `${h}%` }}
           />
@@ -109,20 +109,20 @@ function sdkTool(key: string, description: string): Tool {
 }
 
 const SDK_EXEC: Tool[] = [
-  sdkTool("Bash",        "在 shell 中执行命令"),
-  sdkTool("WebFetch",    "发起 HTTP/HTTPS 请求（含代理支持）"),
-  sdkTool("web_search",  "网络搜索"),
+  sdkTool("Bash",        "Di shell Perintah Eksekusi di"),
+  sdkTool("WebFetch",    "Mulai kirim HTTP/HTTPS Permintaan (mendukung Proxy mengandung)"),
+  sdkTool("web_search",  "Cari jaringan"),
   sdkTool("shell_open",  "开启持久 PTY 交互会话"),
-  sdkTool("shell_send",  "向交互会话发送输入"),
-  sdkTool("shell_read",  "读取交互会话输出"),
-  sdkTool("shell_close", "关闭交互会话"),
-  sdkTool("shell_list",  "列出所有交互会话"),
+  sdkTool("shell_send",  "Input Kirim Sesi interaksi ke"),
+  sdkTool("shell_read",  "Baca Output Sesi interaksi"),
+  sdkTool("shell_close", "Tutup Sesi interaksi"),
+  sdkTool("shell_list",  "Sesi interaksi Semua keluar kolom"),
 ];
 
 const SDK_WRITE: Tool[] = [
-  sdkTool("Write",     "写入文件"),
+  sdkTool("Write",     "Tulis Berkas"),
   sdkTool("Edit",      "编辑文件（精确替换）"),
-  sdkTool("MultiEdit", "批量编辑文件"),
+  sdkTool("MultiEdit", "Berkas Ubah Massal"),
 ];
 
 const SDK_KEYS = new Set([...SDK_EXEC, ...SDK_WRITE].map((t) => t.key));
@@ -135,10 +135,10 @@ function groupTools(dbTools: Tool[]) {
     else          custom.push(t);
   }
   return [
-    { label: "执行类",      tools: SDK_EXEC },
-    { label: "写入/编辑类", tools: SDK_WRITE },
-    { label: "系统工具",    tools: sys },
-    { label: "自定义工具",  tools: custom },
+    { label: "Eksekusi jenis",      tools: SDK_EXEC },
+    { label: "Tulis / Ubah jenis", tools: SDK_WRITE },
+    { label: "Perkakas Sistem",    tools: sys },
+    { label: "Perkakas Kustom",  tools: custom },
   ].filter((g) => g.tools.length > 0);
 }
 
@@ -254,7 +254,7 @@ function JudgeCard() {
       toast.success("模型兜底配置已保存");
       await load(); // 回读:提示词若清空则回填内置模板
     } catch (e) {
-      toast.error("保存失败: " + (e as Error).message);
+      toast.error("Gagal menyimpan:" + (e as Error).message);
     } finally {
       setSaving(false);
     }
@@ -267,9 +267,9 @@ function JudgeCard() {
       await api.interceptSetJudgeConfig({ ...cfg, prompt: "" });
       const j = await api.interceptGetJudgeConfig();
       setCfg(j);
-      toast.success("已恢复内置默认模板");
+      toast.success("Templat Default atur dalam Dipulihkan");
     } catch (e) {
-      toast.error("恢复失败: " + (e as Error).message);
+      toast.error("Pulihkan Gagal:" + (e as Error).message);
     } finally {
       setSaving(false);
     }
@@ -293,7 +293,7 @@ function JudgeCard() {
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <span className="text-xs text-muted-foreground">{cfg.enabled ? "已启用" : "未启用"}</span>
+          <span className="text-xs text-muted-foreground">{cfg.enabled ? "Diaktifkan" : "Belum diaktifkan"}</span>
           <Switch checked={cfg.enabled} disabled={loading} onCheckedChange={(v) => patch({ enabled: v })} />
         </div>
       </div>
@@ -314,11 +314,11 @@ function JudgeCard() {
               </Button>
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-              <JudgeStat label="审批调用" value={usage.calls.toLocaleString()} />
-              <JudgeStat label="输入 Token" value={fmtTokens(usage.input_tokens)} />
-              <JudgeStat label="输出 Token" value={fmtTokens(usage.output_tokens)} />
-              <JudgeStat label="缓存读" value={fmtTokens(usage.cache_read_tokens)} />
-              <JudgeStat label="缓存写" value={fmtTokens(usage.cache_write_tokens)} />
+              <JudgeStat label="Gunakan sesuaikan Persetujuan" value={usage.calls.toLocaleString()} />
+              <JudgeStat label="Input Token" value={fmtTokens(usage.input_tokens)} />
+              <JudgeStat label="Output Token" value={fmtTokens(usage.output_tokens)} />
+              <JudgeStat label="Pembacaan cache" value={fmtTokens(usage.cache_read_tokens)} />
+              <JudgeStat label="Tulis Cache" value={fmtTokens(usage.cache_write_tokens)} />
             </div>
             {usage.daily.length > 0 && (
               <div className="mt-4">
@@ -350,7 +350,7 @@ function JudgeCard() {
                 className="min-h-[22rem] flex-1 resize-none font-mono text-xs leading-relaxed"
                 value={cfg.prompt}
                 onChange={(e) => patch({ prompt: e.target.value })}
-                placeholder="留空使用内置模板"
+                placeholder="Templat atur dalam gunakan membuat Kosong tinggalkan"
                 spellCheck={false}
               />
               <p className="text-right text-[11px] text-muted-foreground">{cfg.prompt.length} 字</p>
@@ -362,7 +362,7 @@ function JudgeCard() {
             <CardContent className="space-y-5 p-4">
               <div className="space-y-4">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">判定模型与策略</p>
-                <Field label="审批模型">
+                <Field label="Model Persetujuan">
                   <Select value={String(cfg.profile_id || 0)} onValueChange={(v) => patch({ profile_id: Number(v) })}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -375,7 +375,7 @@ function JudgeCard() {
                     </SelectContent>
                   </Select>
                 </Field>
-                <Field label="模型判定超时（秒）">
+                <Field label="Kedaluwarsa tetap nilai Model (detik)">
                   <Input
                     type="number"
                     min={1}
@@ -386,7 +386,7 @@ function JudgeCard() {
                     }}
                   />
                 </Field>
-                <Field label="模型失败时（出错 / 超时 / 无法解析）">
+                <Field label="Model Gagal waktu (keluar salah / Kedaluwarsa / Tidak dapat Urai)">
                   <Select value={cfg.fail_action} onValueChange={(v) => patch({ fail_action: v as JudgeConfig["fail_action"] })}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -402,7 +402,7 @@ function JudgeCard() {
 
               <div className="space-y-4">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">人工审批（模型判为「转人工」时）</p>
-                <Field label="审批等待超时（秒）">
+                <Field label="Kedaluwarsa Tunggu Persetujuan (detik)">
                   <Input
                     type="number"
                     min={5}
@@ -413,7 +413,7 @@ function JudgeCard() {
                     }}
                   />
                 </Field>
-                <Field label="超时后默认动作">
+                <Field label="Lakukan gerak Default setelah Kedaluwarsa">
                   <Select value={cfg.ask_timeout_action} onValueChange={(v) => patch({ ask_timeout_action: v as JudgeConfig["ask_timeout_action"] })}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -430,7 +430,7 @@ function JudgeCard() {
 
       <div className="flex justify-end">
         <Button size="sm" onClick={save} disabled={saving || loading}>
-          {saving ? "保存中…" : "保存配置"}
+          {saving ? "Menyimpan…" : "Simpan Konfigurasi"}
         </Button>
       </div>
     </div>
@@ -473,7 +473,7 @@ export default function InterceptPage() {
       const r = await api.interceptRules();
       setRules(r);
     } catch {
-      toast.error("加载拦截规则失败");
+      toast.error("Gagal memuat Aturan intersepsi");
     } finally {
       setLoading(false);
     }
@@ -520,17 +520,17 @@ export default function InterceptPage() {
   }
 
   async function handleSave() {
-    if (!form.name.trim())    { toast.error("名称不能为空"); return; }
-    if (!form.pattern.trim()) { toast.error("模式不能为空"); return; }
-    if (regexErr)             { toast.error("正则表达式语法无效"); return; }
+    if (!form.name.trim())    { toast.error("Nama tidak boleh kosong"); return; }
+    if (!form.pattern.trim()) { toast.error("Mode tidak boleh kosong"); return; }
+    if (regexErr)             { toast.error("Sintaks gaya capai tabel Regex Tidak valid"); return; }
     setSaving(true);
     try {
       if (editing) {
         await api.updateInterceptRule(editing.id, form);
-        toast.success("规则已更新");
+        toast.success("Aturan sudah memperbarui");
       } else {
         await api.createInterceptRule(form);
-        toast.success("规则已创建");
+        toast.success("Aturan Dibuat");
       }
       setOpen(false);
       load();
@@ -544,7 +544,7 @@ export default function InterceptPage() {
   async function handleDelete(id: number) {
     try {
       await api.deleteInterceptRule(id);
-      toast.success("规则已删除");
+      toast.success("Aturan Dihapus");
       load();
     } catch (e) {
       toast.error((e as Error).message);
@@ -570,7 +570,7 @@ export default function InterceptPage() {
       setAllTools(tools);
       setEnabledTools(new Set(cfg.enabled_tools));
     } catch (e) {
-      toast.error("加载失败: " + (e as Error).message);
+      toast.error("Gagal memuat:" + (e as Error).message);
     } finally {
       setScopeLoading(false);
     }
@@ -588,11 +588,11 @@ export default function InterceptPage() {
     setScopeSaving(true);
     try {
       await api.interceptSetToolConfig([...enabledTools]);
-      toast.success("拦截范围已保存");
+      toast.success("Cakupan Intersepsi Tersimpan");
       setScopeTools([...enabledTools]);
       setScopeOpen(false);
     } catch (e) {
-      toast.error("保存失败: " + (e as Error).message);
+      toast.error("Gagal menyimpan:" + (e as Error).message);
     } finally {
       setScopeSaving(false);
     }
@@ -665,7 +665,7 @@ export default function InterceptPage() {
             </p>
             <Button onClick={openNew} size="sm" className="shrink-0">
               <PlusIcon className="h-4 w-4" />
-              新建规则
+              Aturan Baru
             </Button>
           </div>
 
@@ -687,10 +687,10 @@ export default function InterceptPage() {
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead className="w-[72px]">优先级</TableHead>
-                  <TableHead>名称</TableHead>
+                  <TableHead>Nama</TableHead>
                   <TableHead className="w-[90px]">目标</TableHead>
                   <TableHead className="w-[80px]">类型</TableHead>
-                  <TableHead>模式</TableHead>
+                  <TableHead>Mode</TableHead>
                   <TableHead className="w-[72px]">策略</TableHead>
                   <TableHead className="w-[64px] text-center">启用</TableHead>
                   <TableHead className="w-[80px]" />
@@ -705,12 +705,12 @@ export default function InterceptPage() {
                     <TableCell className="font-medium text-sm">{rule.name}</TableCell>
                     <TableCell>
                       <span className="text-xs text-muted-foreground">
-                        {rule.match_target === "tool_name" ? "工具名" : "输入内容"}
+                        {rule.match_target === "tool_name" ? "Nama Perkakas" : "Konten Input"}
                       </span>
                     </TableCell>
                     <TableCell>
                       <span className="text-xs text-muted-foreground">
-                        {rule.match_type === "regex" ? "正则" : "字符串"}
+                        {rule.match_type === "regex" ? "Regex" : "String"}
                       </span>
                     </TableCell>
                     <TableCell className="max-w-[220px]">
@@ -763,16 +763,16 @@ export default function InterceptPage() {
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="right" className="flex flex-col gap-0 p-0 sm:max-w-md">
           <SheetHeader className="border-b px-6 py-4">
-            <SheetTitle>{editing ? "编辑规则" : "新建规则"}</SheetTitle>
+            <SheetTitle>{editing ? "Ubah Aturan" : "Aturan Baru"}</SheetTitle>
             <SheetDescription className="text-xs">
               优先级越大越先匹配；首条命中规则生效，后续跳过
             </SheetDescription>
           </SheetHeader>
 
           <div className="flex-1 min-h-0 overflow-y-auto px-6 py-5 space-y-5">
-            <Field label="名称">
+            <Field label="Nama">
               <Input
-                placeholder="给规则起个名字"
+                placeholder="Karakter nama mulai Aturan beri"
                 value={form.name}
                 onChange={(e) => set({ name: e.target.value })}
               />
@@ -788,7 +788,7 @@ export default function InterceptPage() {
 
             <Separator />
 
-            <Field label="匹配目标">
+            <Field label="Target cocok">
               <Select
                 value={form.match_target}
                 onValueChange={(v) => set({ match_target: v as RuleForm["match_target"] })}
@@ -801,7 +801,7 @@ export default function InterceptPage() {
               </Select>
             </Field>
 
-            <Field label="匹配类型">
+            <Field label="Tipe cocok">
               <Select
                 value={form.match_type}
                 onValueChange={(v) => set({ match_type: v as RuleForm["match_type"] })}
@@ -814,7 +814,7 @@ export default function InterceptPage() {
               </Select>
             </Field>
 
-            <Field label="模式">
+            <Field label="Mode">
               <Input
                 placeholder={form.match_type === "regex" ? "^Bash$" : "rm -rf"}
                 value={form.pattern}
@@ -831,7 +831,7 @@ export default function InterceptPage() {
 
             <Separator />
 
-            <Field label="拦截策略">
+            <Field label="Kebijakan Intersepsi">
               <Select
                 value={form.action}
                 onValueChange={(v) => set({ action: v as InterceptAction })}
@@ -846,7 +846,7 @@ export default function InterceptPage() {
             </Field>
 
             {form.action !== "allow" && (
-              <Field label={form.action === "deny" ? "拒绝消息（返回给模型）" : "审批说明（可选）"}>
+              <Field label={form.action === "deny" ? "Tolak Pesan (Mengembalikan Model beri)" : "Jelas katakan Persetujuan (Opsional)"}>
                 <Textarea
                   placeholder={form.action === "deny" ? "操作被安全策略阻止" : ""}
                   value={form.message}
@@ -872,7 +872,7 @@ export default function InterceptPage() {
                 </div>
                 {form.timeout_enabled && (
                   <div className="flex items-end gap-3">
-                    <Field label="超时时间（秒）">
+                    <Field label="Waktu Kedaluwarsa (detik)">
                       <Input
                         type="number"
                         min={5}
@@ -884,7 +884,7 @@ export default function InterceptPage() {
                         }}
                       />
                     </Field>
-                    <Field label="超时动作">
+                    <Field label="Lakukan gerak Kedaluwarsa">
                       <Select
                         value={form.timeout_action}
                         onValueChange={(v) => set({ timeout_action: v as "deny" | "allow" })}
@@ -916,7 +916,7 @@ export default function InterceptPage() {
           <SheetFooter className="border-t px-6 py-4 flex-row justify-end gap-2">
             <Button variant="outline" onClick={() => setOpen(false)}>取消</Button>
             <Button onClick={handleSave} disabled={saving || !!regexErr}>
-              {saving ? "保存中…" : "保存"}
+              {saving ? "Menyimpan…" : "Simpan"}
             </Button>
           </SheetFooter>
         </SheetContent>
@@ -975,7 +975,7 @@ export default function InterceptPage() {
           <div className="shrink-0 border-t px-6 py-3 flex justify-end gap-2">
             <Button variant="outline" size="sm" onClick={() => setScopeOpen(false)}>取消</Button>
             <Button size="sm" onClick={saveScope} disabled={scopeSaving || scopeLoading}>
-              {scopeSaving ? "保存中…" : "保存"}
+              {scopeSaving ? "Menyimpan…" : "Simpan"}
             </Button>
           </div>
         </DialogContent>

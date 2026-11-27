@@ -52,28 +52,28 @@ type LayerMeta = {
 
 export const RETRY_LAYERS = {
   connect: {
-    title: "建连重试",
-    where: "SDK · 拿到 200 之前",
+    title: "Coba lagi hubung bangun",
+    where: "SDK · Mendapatkan 200 sebelum",
     trigger:
       "连不上或还没拿到 200：连接重置 / 读写超时 / DNS 失败等网络层错误，以及 HTTP 408、429、500、502、503、504。",
     skips: "其余状态码（400 / 401 / 403 / 404 / 413 / 422 等）都是确定性拒绝，重发也一样失败，直接上抛。",
     desc: "原样重发同一个请求。流一旦开始（已经拿到 200），中途断开就不归这层管了。",
-    attemptsLabel: "重试次数",
+    attemptsLabel: "Coba lagi jumlah kali",
     defAttempts: 3,
-    defInterval: "0.5s→1s→2s 指数（封顶 8s）",
+    defInterval: "0.5s→1s→2s eksponensial (maks 8s)",
     offHint: "-1 = 一次都不重试，失败立刻上抛",
   },
   empty: {
-    title: "空响应重试",
-    where: "SDK · 仅 openai 格式",
+    title: "Coba lagi Respons Kosong",
+    where: "SDK · hanya openai gaya format",
     trigger:
       "HTTP 200、finish_reason 是正常 stop，但整条响应一个内容块都没有——网关空帧、思考字段丢帧、采样打嗝都会长这样。",
     skips: "因 max_tokens 截断而没有内容的不算（那要靠调高输出上限解决，重发只会再撞一次）。",
     desc: "重发整个 prompt，所以在长上下文上比较贵，次数不宜给大。",
-    attemptsLabel: "重试次数",
+    attemptsLabel: "Coba lagi jumlah kali",
     defAttempts: 2,
-    defInterval: "0.5s→1s→2s 指数（封顶 8s）",
-    offHint: "-1 = 空响应直接原样交出",
+    defInterval: "0.5s→1s→2s eksponensial (maks 8s)",
+    offHint: "-1 = keluar serahkan contoh asli hubungkan langsung Respons Kosong",
   },
   stream: {
     title: "同 provider 安全窗口重试",
@@ -81,16 +81,16 @@ export const RETRY_LAYERS = {
     trigger:
       "流已经建立（拿到 200）之后才出问题：连接中途断开、供应商 overloaded、流内的 429 / 5xx 错误事件——且一个 token 都还没交给调用方。",
     skips:
-      "额度耗尽（402 / insufficient_quota，交给轮询换配置）、上下文过长（413 / context length，交给压缩）、400 / 401 / 403 / 404 / 422 确定性拒绝，都不重试。",
+      "Habis derajat jumlah (402 / insufficient_quota, Konfigurasi ganti tanya putaran beri serahkan), lewat teks bawah atas panjang (413 / context length, kompres beri serahkan), 400 / 401 / 403 / 404 / 422 Tolak sifat pasti, semua tidak coba lagi.",
     desc: "在同一个配置上重放同一个请求。因为还没交付任何输出，重放不会重复模型输出或工具执行。",
-    attemptsLabel: "重试次数",
+    attemptsLabel: "Coba lagi jumlah kali",
     defAttempts: 2,
     defInterval: "0.5s→1s 指数（封顶 4s）",
-    offHint: "-1 = 断流直接交给外层的意图重跑",
+    offHint: "-1 = berjalan ulang Intent lapisan luar beri serahkan hubungkan langsung aliran putus",
   },
   breaker: {
-    title: "轮询熔断",
-    where: "本项目 · 进程级，全局一份",
+    title: "Circuit breaker tanya putaran",
+    where: "Proyek ini · level proses, satu salinan global",
     trigger:
       "瞬时失败（429、5xx、网络错误）连续累计到阈值时熔断；余额不足（402）、密钥失效（401 / 403）、模型不存在（404）这类确定性失败不看阈值，第一次就熔断。",
     skips: "成功一次即清零，所以偶尔抽风的配置不会被慢慢攒到熔断。",
@@ -101,16 +101,16 @@ export const RETRY_LAYERS = {
     offHint: "-1 = 瞬时失败永不熔断（确定性失败仍然熔断）",
   },
   intent: {
-    title: "意图重跑",
-    where: "本项目 · 进程级，全局一份",
+    title: "Berjalan ulang Intent",
+    where: "Proyek ini · level proses, satu salinan global",
     trigger:
       "前面几层都没兜住：worker 以 model_error 收场——内层重试全部用尽，或者流已经开始交付输出后才断掉（那时重放不安全，只能整条重来）。",
-    skips: "额度耗尽已经由轮询换配置处理，不在这里重跑；任务被暂停 / 终止 / 进入收尾时立即让位，不占用退避时间。",
+    skips: "Kuota habis sudah ditangani dengan rotasi konfigurasi, jangan ulangi di sini; saat tugas dijeda / dihentikan / memasuki penutupan, segera mengalah, jangan pakai waktu backoff.",
     desc: "整条意图从头再跑一遍。它是最外层，一次重跑意味着里面几层的次数会再乘一遍。",
-    attemptsLabel: "重跑次数",
+    attemptsLabel: "Jumlah kali berjalan ulang",
     defAttempts: 2,
     defInterval: "固定 3s",
-    offHint: "-1 = 不重跑，该意图直接判为 blocked",
+    offHint: "-1 = tidak ulang berjalan, untuk nilai hubungkan langsung Intent ini blocked",
   },
 } satisfies Record<string, LayerMeta>;
 
@@ -206,7 +206,7 @@ export function RetryRuleFields({
             id={`${idPrefix}-${layer}-n`}
             min={-1}
             value={value.attempts}
-            placeholder={`默认 ${meta.defAttempts}`}
+            placeholder={`Default ${meta.defAttempts}`}
             onChange={(n) => onChange({ ...value, attempts: n })}
           />
         </div>
@@ -218,7 +218,7 @@ export function RetryRuleFields({
             id={`${idPrefix}-${layer}-ms`}
             min={0}
             value={value.interval_ms}
-            placeholder="默认退避"
+            placeholder="Backoff default"
             onChange={(n) => onChange({ ...value, interval_ms: n })}
           />
           <span className="text-muted-foreground text-xs">{human ? `固定 ${human}` : meta.defInterval}</span>
@@ -273,7 +273,7 @@ export function RetryPolicyPanel() {
       const p = await api.llmRetryPolicy();
       setPolicy({ ...ZERO_POLICY, ...p });
     } catch (e) {
-      toast.error(`读取重试策略失败：${(e as Error).message}`);
+      toast.error(`Baca Coba lagi Kebijakan Gagal: ${(e as Error).message}`);
     } finally {
       setLoading(false);
     }
@@ -290,9 +290,9 @@ export function RetryPolicyPanel() {
       // 后端会把越界值夹回区间并回传，直接用回传值刷新，所见即所存。
       const saved = await api.saveLLMRetryPolicy(policy);
       setPolicy({ ...ZERO_POLICY, ...saved });
-      toast.success("已保存，即时生效（正在跑的这一轮调用仍用旧参数）");
+      toast.success("Tersimpan, berlaku waktu yaitu (Sedang berjalan Parameter Lama gunakan masih gunakan sesuaikan putaran satu ini)");
     } catch (e) {
-      toast.error(`保存失败：${(e as Error).message}`);
+      toast.error(`Gagal menyimpan: ${(e as Error).message}`);
     } finally {
       setSaving(false);
     }
@@ -312,7 +312,7 @@ export function RetryPolicyPanel() {
     <div className="grid gap-4">
       <div className="rounded-lg border bg-muted/30 p-3 text-muted-foreground text-xs leading-relaxed">
         一次模型调用的失败会依次经过五层重试，由内到外：
-        <span className="text-foreground"> 建连 → 空响应 → 同 provider 安全窗口 → 轮询熔断 → 意图重跑</span>
+        <span className="text-foreground"> 建连 → 空响应 → 同 provider 安全窗口 → Circuit breaker tanya putaran → Berjalan ulang Intent</span>
         。内层用尽才轮到外层，所以次数是
         <span className="text-foreground">相乘</span>
         的——把每层都拉满，一次抖动能烧掉几十次请求。

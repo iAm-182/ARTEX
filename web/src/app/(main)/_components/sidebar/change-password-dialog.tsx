@@ -41,7 +41,7 @@ export function ChangePasswordDialog({
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!oldPassword || !newPassword) {
-      toast.error("请填写当前密码和新密码");
+      toast.error("Silakan isi Kata sandi saat ini dan Kata sandi Baru");
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -52,10 +52,10 @@ export function ChangePasswordDialog({
     api
       .changePassword(oldPassword, newPassword)
       .then(() => {
-        toast.success("密码已修改");
+        toast.success("Kata sandi sudah mengubah");
         onOpenChange(false);
       })
-      .catch((err) => toast.error(`修改失败：${(err as Error).message}`))
+      .catch((err) => toast.error(`Gagal mengubah: ${(err as Error).message}`))
       .finally(() => setSaving(false));
   }
 
@@ -109,7 +109,7 @@ export function ChangePasswordDialog({
               取消
             </Button>
             <Button type="submit" disabled={saving}>
-              {saving ? "修改中…" : "确认修改"}
+              {saving ? "Ubah di..." : "Konfirmasi Ubah"}
             </Button>
           </DialogFooter>
         </form>

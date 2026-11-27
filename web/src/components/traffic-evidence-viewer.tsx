@@ -73,7 +73,7 @@ export function TrafficEvidenceViewer({
         <DialogHeader>
           <DialogTitle>流量证据 #{bindingId}</DialogTitle>
           <DialogDescription className="break-all">
-            {detail?.binding.snapshot.url ?? "查看绑定时保存的请求与响应"}
+            {detail?.binding.snapshot.url ?? "Lihat Ikat Permintaan Penyimpanan waktu dan Respons"}
           </DialogDescription>
         </DialogHeader>
         {error ? (
@@ -83,14 +83,14 @@ export function TrafficEvidenceViewer({
         ) : detail ? (
           <Tabs defaultValue="request">
             <TabsList>
-              <TabsTrigger value="request">请求 Request</TabsTrigger>
-              <TabsTrigger value="response">响应 Response</TabsTrigger>
+              <TabsTrigger value="request">Permintaan Request</TabsTrigger>
+              <TabsTrigger value="response">Respons Response</TabsTrigger>
             </TabsList>
             {(["request", "response"] as const).map((side) => (
               <TabsContent key={side} value={side}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs text-muted-foreground">
-                    正文 {detail[side].total.toLocaleString()} 字节{detail[side].truncated ? " · 当前为预览" : ""}
+                    正文 {detail[side].total.toLocaleString()} 字节{detail[side].truncated ? "· untuk saat ini Pratinjau" : ""}
                   </span>
                   <Button
                     variant="outline"
@@ -101,7 +101,7 @@ export function TrafficEvidenceViewer({
                         .catch((e: Error) => toast.error(e.message))
                     }
                   >
-                    下载完整{side === "request" ? "请求" : "响应"}正文
+                    下载完整{side === "request" ? "Permintaan" : "Respons"}正文
                   </Button>
                 </div>
                 <HttpCodeBlock
@@ -162,8 +162,8 @@ export function CapturedTrafficViewer({ id, onClose }: { id: string | null; onCl
         ) : detail ? (
           <Tabs defaultValue="request">
             <TabsList>
-              <TabsTrigger value="request">请求 Request</TabsTrigger>
-              <TabsTrigger value="response">响应 Response</TabsTrigger>
+              <TabsTrigger value="request">Permintaan Request</TabsTrigger>
+              <TabsTrigger value="response">Respons Response</TabsTrigger>
             </TabsList>
             <TabsContent value="request">
               <HttpCodeBlock raw={detail.req} />

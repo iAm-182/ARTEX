@@ -136,16 +136,16 @@ func SkillDir() string {
 // DSN came from (for startup logging).
 func PostgresDSN() (dsn, source string, err error) {
 	if v := strings.TrimSpace(os.Getenv("ARTEX_PG_DSN")); v != "" {
-		return v, "环境变量 ARTEX_PG_DSN", nil
+		return v, "Variabel lingkungan ARTEX_PG_DSN", nil
 	}
 	db := Load().Database
 	if d := strings.TrimSpace(db.DSN); d != "" {
-		return d, "配置文件 " + Path() + " (database.dsn)", nil
+		return d, "Berkas konfigurasi" + Path() + " (database.dsn)", nil
 	}
 	if db.Host != "" || db.DBName != "" || db.User != "" {
-		return db.buildDSN(), "配置文件 " + Path() + " (database 字段)", nil
+		return db.buildDSN(), "Berkas konfigurasi" + Path() + "(database Kolom)", nil
 	}
-	return "", "", fmt.Errorf("未找到数据库配置：环境变量 ARTEX_PG_DSN 未设置，且配置文件 %s 未提供 database（dsn 或 host/user/dbname）。请创建该配置文件或设置环境变量后重试", Path())
+	return "", "", fmt.Errorf("Belum menemukan Konfigurasi Basis data: Variabel lingkungan ARTEX_PG_DSN belum pengaturan, dan Berkas konfigurasi %s belum menyediakan database(dsn atau host/user/dbname). Silakan Buat Berkas konfigurasi ini Pengaturan atau Coba lagi setelah Variabel lingkungan", Path())
 }
 
 func (d Database) buildDSN() string {

@@ -22,20 +22,20 @@ import type { AssetInterceptKind, AssetInterceptRule } from "@/lib/types";
 // ---- kind 元信息 ----
 
 const KIND_OPTIONS: { value: AssetInterceptKind; label: string; group: string; placeholder: string }[] = [
-  { value: "exact_domain", label: "域名（全等）", group: "全等匹配", placeholder: "example.gov.cn" },
-  { value: "exact_ip", label: "IP（全等）", group: "全等匹配", placeholder: "203.0.113.10" },
-  { value: "exact_url", label: "URL（全等）", group: "全等匹配", placeholder: "https://example.gov.cn/login" },
-  { value: "fuzzy_domain", label: "域名（模糊）", group: "模糊匹配", placeholder: ".gov.cn" },
-  { value: "fuzzy_ip", label: "IP（模糊）", group: "模糊匹配", placeholder: "203.0.113." },
-  { value: "fuzzy_url", label: "URL（模糊）", group: "模糊匹配", placeholder: "/admin" },
-  { value: "cidr", label: "CIDR 网段", group: "网段", placeholder: "192.168.0.0/16" },
+  { value: "exact_domain", label: "Domain (Persis sama)", group: "Pencocokan persis", placeholder: "example.gov.cn" },
+  { value: "exact_ip", label: "IP(Persis sama)", group: "Pencocokan persis", placeholder: "203.0.113.10" },
+  { value: "exact_url", label: "URL(Persis sama)", group: "Pencocokan persis", placeholder: "https://example.gov.cn/login" },
+  { value: "fuzzy_domain", label: "Domain (Fuzzy)", group: "Pencocokan fuzzy", placeholder: ".gov.cn" },
+  { value: "fuzzy_ip", label: "IP(Fuzzy)", group: "Pencocokan fuzzy", placeholder: "203.0.113." },
+  { value: "fuzzy_url", label: "URL(Fuzzy)", group: "Pencocokan fuzzy", placeholder: "/admin" },
+  { value: "cidr", label: "CIDR 网段", group: "Segmen jaringan", placeholder: "192.168.0.0/16" },
 ];
 
 const KIND_LABEL: Record<AssetInterceptKind, string> = Object.fromEntries(
   KIND_OPTIONS.map((o) => [o.value, o.label]),
 ) as Record<AssetInterceptKind, string>;
 
-const KIND_GROUPS = ["全等匹配", "模糊匹配", "网段"];
+const KIND_GROUPS = ["Pencocokan persis", "Pencocokan fuzzy", "Segmen jaringan"];
 
 function KindBadge({ kind }: { kind: AssetInterceptKind }) {
   const fuzzy = kind.startsWith("fuzzy_");
@@ -80,9 +80,9 @@ const defaultForm = (): RuleForm => ({ enabled: true, kind: "fuzzy_domain", patt
 // 前端轻校验（与后端一致：仅 exact_ip / cidr 做格式校验，其余交后端）。
 function frontValidate(form: RuleForm): string | null {
   const p = form.pattern.trim();
-  if (!p) return "匹配内容不能为空";
+  if (!p) return "Konten cocok tidak boleh kosong";
   if (form.kind === "cidr" && !/^[0-9a-fA-F:.]+\/\d{1,3}$/.test(p)) {
-    return "CIDR 格式无效，形如 192.168.0.0/16";
+    return "CIDR gaya format Tidak valid, Seperti bentuk 192.168.0.0/16";
   }
   return null;
 }
@@ -101,7 +101,7 @@ export default function AssetInterceptPage() {
     try {
       setRules(await api.assetInterceptRules());
     } catch {
-      toast.error("加载资产拦截规则失败");
+      toast.error("Gagal memuat Aturan Intersepsi aset");
     } finally {
       setLoading(false);
     }
@@ -138,10 +138,10 @@ export default function AssetInterceptPage() {
     try {
       if (editing) {
         await api.updateAssetInterceptRule(editing.id, payload);
-        toast.success("规则已更新");
+        toast.success("Aturan sudah memperbarui");
       } else {
         await api.createAssetInterceptRule(payload);
-        toast.success("规则已创建");
+        toast.success("Aturan Dibuat");
       }
       setOpen(false);
       load();
@@ -153,10 +153,10 @@ export default function AssetInterceptPage() {
   }
 
   async function handleDelete(rule: AssetInterceptRule) {
-    if (!window.confirm(`确定删除资产拦截规则「${rule.pattern}」？`)) return;
+    if (!window.confirm(`Aturan intersepsi Hapus aset pasti “ ${rule.pattern} ”?`)) return;
     try {
       await api.deleteAssetInterceptRule(rule.id);
-      toast.success("规则已删除");
+      toast.success("Aturan Dihapus");
       load();
     } catch (e) {
       toast.error((e as Error).message);
@@ -216,7 +216,7 @@ export default function AssetInterceptPage() {
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead className="w-[130px]">类型</TableHead>
-                  <TableHead>匹配内容</TableHead>
+                  <TableHead>Konten cocok</TableHead>
                   <TableHead>备注</TableHead>
                   <TableHead className="w-[64px] text-center">启用</TableHead>
                   <TableHead className="w-[80px]" />
@@ -273,12 +273,12 @@ export default function AssetInterceptPage() {
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="right" className="flex flex-col gap-0 p-0 sm:max-w-md">
           <SheetHeader className="border-b px-6 py-4">
-            <SheetTitle>{editing ? "编辑资产拦截规则" : "新建资产拦截规则"}</SheetTitle>
+            <SheetTitle>{editing ? "Ubah Aturan Intersepsi aset" : "Intersepsi aset Baru Aturan"}</SheetTitle>
             <SheetDescription className="text-xs">命中此规则的目标资产会被全局拦截</SheetDescription>
           </SheetHeader>
 
           <div className="flex-1 min-h-0 overflow-y-auto px-6 py-5 space-y-5">
-            <Field label="匹配类型">
+            <Field label="Tipe cocok">
               <Select value={form.kind} onValueChange={(v) => set({ kind: v as AssetInterceptKind })}>
                 <SelectTrigger>
                   <SelectValue />
@@ -301,12 +301,12 @@ export default function AssetInterceptPage() {
             </Field>
 
             <Field
-              label="匹配内容"
+              label="Konten cocok"
               hint={
                 form.kind === "cidr"
                   ? "CIDR 网段，形如 192.168.0.0/16"
                   : form.kind.startsWith("fuzzy_")
-                    ? "模糊匹配：目标包含此内容即命中"
+                    ? "Pencocokan fuzzy: Cocok yaitu Konten ini berisi Target"
                     : "全等匹配：目标需与此内容完全一致"
               }
             >
@@ -342,7 +342,7 @@ export default function AssetInterceptPage() {
               取消
             </Button>
             <Button onClick={handleSave} disabled={saving}>
-              {saving ? "保存中…" : "保存"}
+              {saving ? "Menyimpan…" : "Simpan"}
             </Button>
           </SheetFooter>
         </SheetContent>

@@ -78,13 +78,13 @@ export function useApprovalHistory(
         const page = await loadPage(before);
         if (cancelled) return;
         if (!page.items.length || (before > 0 && page.items[0].seq >= before)) {
-          throw new Error("会话中未找到对应工具调用，记录可能已删除");
+          throw new Error("Di Sesi belum menemukan terhadap harus gunakan sesuaikan Perkakas, mungkin Rekaman Dihapus");
         }
         mergePage(page);
         current = page.items;
         before = current[0].seq;
         if (!page.hasMore && !current.some((a) => a.seq === source.seq)) {
-          throw new Error("会话中未找到对应工具调用");
+          throw new Error("Di Sesi belum menemukan terhadap harus gunakan sesuaikan Perkakas");
         }
       }
       if (!cancelled) setResult({ source });
@@ -118,9 +118,9 @@ export function ApprovalExecutionFocus({
     >
       <span className={error ? "text-destructive" : "text-muted-foreground"}>
         {error
-          ? `无法定位：${error}`
+          ? `Tidak dapat posisi tetap: ${error}`
           : history.ready
-            ? `已展开审批 #${state.id} 对应的工具调用`
+            ? `Sudah tampilkan Persetujuan buka # ${state.id} terhadap harus gunakan sesuaikan Perkakas`
             : `正在加载审批 #${state.id} 所在的对话位置…`}
       </span>
       <div className="flex gap-2">

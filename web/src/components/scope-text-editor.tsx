@@ -9,11 +9,11 @@ import type { ParsedCompanyScopeText } from "@/lib/company-scope";
 import type { CompanyScopeKind } from "@/lib/types";
 
 const SCOPE_KIND_LABELS: Record<CompanyScopeKind, string> = {
-  domain: "域名",
+  domain: "Domain",
   ip: "IP",
   cidr: "CIDR",
   icp: "ICP",
-  keyword: "关键词",
+  keyword: "Kata kunci",
 };
 
 export function ScopeTextEditor({
@@ -21,7 +21,7 @@ export function ScopeTextEditor({
   value,
   onValueChange,
   parsed,
-  label = "资产范围",
+  label = "Cakupan Aset",
   description = "每行一条，自动识别域名、IP、CIDR、ICP 备案和企业关键词。",
 }: {
   id: string;

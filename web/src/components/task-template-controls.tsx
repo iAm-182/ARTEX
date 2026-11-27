@@ -151,7 +151,7 @@ function TaskTemplateManager({
         .filter((r) => r.pattern !== ""),
     };
     if (!input.name || !input.description || !input.goal) {
-      toast.error("请填写模板名称、描述和目标");
+      toast.error("Silakan Nama Templat isi, Deskripsi dan Target");
       return;
     }
     setSaving(true);
@@ -161,15 +161,15 @@ function TaskTemplateManager({
         onCreated(created);
         setSelectedID(created.id);
         setDraft(templateDraft(created));
-        toast.success("模板已创建");
+        toast.success("Templat Dibuat");
       } else {
         const updated = await api.updateTaskTemplate(selectedID, input);
         onUpdated(updated);
         setDraft(templateDraft(updated));
-        toast.success("模板已更新");
+        toast.success("Templat sudah memperbarui");
       }
     } catch (error) {
-      toast.error(`保存失败：${(error as Error).message}`);
+      toast.error(`Gagal menyimpan: ${(error as Error).message}`);
     } finally {
       setSaving(false);
     }
@@ -190,16 +190,16 @@ function TaskTemplateManager({
         startNew();
       }
       setDeleteOpen(false);
-      toast.success("模板已删除");
+      toast.success("Templat Dihapus");
     } catch (error) {
-      toast.error(`删除失败：${(error as Error).message}`);
+      toast.error(`Gagal menghapus: ${(error as Error).message}`);
     } finally {
       setDeleting(false);
     }
   }
 
-  let saveLabel = saving ? "保存中" : "保存修改";
-  if (!saving && selectedID == null) saveLabel = "创建模板";
+  let saveLabel = saving ? "Menyimpan" : "Simpan Ubah";
+  if (!saving && selectedID == null) saveLabel = "Buat Templat";
 
   return (
     <>
@@ -245,7 +245,7 @@ function TaskTemplateManager({
                     id="task-template-name"
                     value={draft.name}
                     maxLength={120}
-                    placeholder="例如：外部 Web 渗透"
+                    placeholder="Contoh:: Eksternal Web Penetrasi"
                     onChange={(event) => updateDraft("name", event.target.value)}
                   />
                 </Field>
@@ -265,7 +265,7 @@ function TaskTemplateManager({
                     id="task-template-goal"
                     className="min-h-28"
                     value={draft.goal}
-                    placeholder="任务需要达成的目标"
+                    placeholder="Target jadi capai perlu Tugas"
                     onChange={(event) => updateDraft("goal", event.target.value)}
                   />
                 </Field>
@@ -321,7 +321,7 @@ function TaskTemplateManager({
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>删除模板「{draft.name || "未命名模板"}」？</AlertDialogTitle>
+            <AlertDialogTitle>删除模板「{draft.name || "Belum perintah Templat nama"}」？</AlertDialogTitle>
             <AlertDialogDescription>已由该模板创建的任务不会受到影响。</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -335,7 +335,7 @@ function TaskTemplateManager({
               }}
             >
               {deleting && <Spinner data-icon="inline-start" />}
-              {deleting ? "删除中" : "删除"}
+              {deleting ? "Menghapus" : "Hapus"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -378,7 +378,7 @@ export function TaskTemplateControls({
       setTemplates(await api.taskTemplates());
     } catch (error) {
       setTemplates([]);
-      toast.error(`加载模板失败：${(error as Error).message}`);
+      toast.error(`Gagal memuat Templat: ${(error as Error).message}`);
     } finally {
       setLoading(false);
     }
@@ -433,8 +433,8 @@ export function TaskTemplateControls({
     if (selectedTemplateID === id) onSelectedTemplateIDChange(null);
   };
 
-  let pickerPlaceholder = loading ? "正在加载模板" : "暂无任务模板";
-  if (!loading && templates.length > 0) pickerPlaceholder = "搜索并选择任务模板";
+  let pickerPlaceholder = loading ? "Sedang memuat Templat" : "Templat Belum ada tugas";
+  if (!loading && templates.length > 0) pickerPlaceholder = "Cari Templat Tugas Pilih dan";
 
   return (
     <>

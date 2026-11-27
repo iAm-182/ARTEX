@@ -70,9 +70,9 @@ type ErrDestinationChangedWithoutCredentials struct {
 }
 
 func (e *ErrDestinationChangedWithoutCredentials) Error() string {
-	return "目标地址（" + strings.Join(e.Changed, "、") + "）已变更，请同时重新填写凭据字段（" +
-		strings.Join(e.Missing, "、") + "）：填入新值，或显式留空表示不再需要凭据。" +
-		"原凭据只对旧地址有效，继续沿用等于把它交给新地址。"
+	return "Alamat Target (" + strings.Join(e.Changed, "、") + ") sudah ubah lebih, Silakan Kolom berdasarkan kredensial isi Baru ulang pada saat yang sama (" +
+		strings.Join(e.Missing, "、") + "): nilai Baru masuk isi, atau tunjukkan tabel Kosong tinggalkan Eksplisit tidak lagi berdasarkan kredensial perlu." +
+		"Alamat Lama terhadap hanya berdasarkan kredensial asli Valid, Lanjutkan Alamat Baru beri serahkan itu Sama dengan gunakan sepanjang."
 }
 
 // PrepareConfigUpdate 合并渠道配置，并处理「目标地址变更」这一安全敏感情况。
@@ -101,7 +101,7 @@ func (e *ErrDestinationChangedWithoutCredentials) Error() string {
 func PrepareConfigUpdate(kind string, stored, incoming map[string]any) (map[string]any, error) {
 	channel, ok := Get(kind)
 	if !ok {
-		return nil, fmt.Errorf("渠道类型 %q 未注册", kind)
+		return nil, fmt.Errorf("Jenis kanal %q Belum terdaftar", kind)
 	}
 	secrets := channel.SecretKeys()
 	destinations := channel.DestinationKeys()

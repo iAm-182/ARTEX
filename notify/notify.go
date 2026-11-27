@@ -47,13 +47,13 @@ func SeverityRank(severity string) int { return severityRank[severity] }
 func SeverityLabel(severity string) string {
 	switch severity {
 	case "critical":
-		return "🔴 严重"
+		return "🔴 Kritis"
 	case "high":
-		return "🟠 高危"
+		return "🟠 Tinggi"
 	case "medium":
-		return "🟡 中危"
+		return "🟡 Sedang"
 	case "low":
-		return "🔵 低危"
+		return "🔵 Rendah"
 	default:
 		return severity
 	}
@@ -63,23 +63,23 @@ func SeverityLabel(severity string) string {
 func StatusLabel(status string) string {
 	switch status {
 	case "pending":
-		return "待处理"
+		return "Menunggu"
 	case "in_progress":
-		return "处理中"
+		return "Diproses"
 	case "confirmed":
-		return "已确认"
+		return "Terkonfirmasi"
 	case "resolved":
-		return "已处理"
+		return "Terselesaikan"
 	case "fixed":
 		return "已修复"
 	case "false_positive":
-		return "误报"
+		return "Positif palsu"
 	case "ignored":
-		return "忽略"
+		return "Diabaikan"
 	case "duplicate":
-		return "重复"
+		return "Duplikat"
 	case "risk_accepted":
-		return "风险接受"
+		return "Risiko diterima"
 	default:
 		return status
 	}

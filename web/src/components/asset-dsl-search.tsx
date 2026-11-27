@@ -14,166 +14,166 @@ import { cn } from "@/lib/utils";
 const DSL_FIELDS: { name: string; desc: string; ops: { op: string; desc: string }[] }[] = [
   {
     name: "domain",
-    desc: "域名（根域名/子域名/服务域名）",
+    desc: "Domain (Domain utama / Subdomain / Domain Layanan)",
     ops: [
-      { op: "=", desc: "模糊匹配" },
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "=", desc: "Pencocokan fuzzy" },
+      { op: "==", desc: "Pencocokan persis" },
+      { op: "!=", desc: "Kecualikan" },
     ],
   },
   {
     name: "ip",
-    desc: "IPv4/IPv6 地址",
+    desc: "IPv4/IPv6 Alamat",
     ops: [
-      { op: "=", desc: "模糊匹配" },
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "=", desc: "Pencocokan fuzzy" },
+      { op: "==", desc: "Pencocokan persis" },
+      { op: "!=", desc: "Kecualikan" },
     ],
   },
   {
     name: "url",
-    desc: "完整 URL（服务/接口）",
+    desc: "Lengkap URL(Layanan / Antarmuka)",
     ops: [
-      { op: "=", desc: "模糊匹配" },
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "=", desc: "Pencocokan fuzzy" },
+      { op: "==", desc: "Pencocokan persis" },
+      { op: "!=", desc: "Kecualikan" },
     ],
   },
   {
     name: "root_domain",
-    desc: "根域名",
+    desc: "Domain utama",
     ops: [
-      { op: "=", desc: "模糊匹配" },
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "=", desc: "Pencocokan fuzzy" },
+      { op: "==", desc: "Pencocokan persis" },
+      { op: "!=", desc: "Kecualikan" },
     ],
   },
   {
     name: "page_title",
-    desc: "页面标题（HTTP 服务）",
+    desc: "Judul Halaman (HTTP Layanan)",
     ops: [
-      { op: "=", desc: "模糊匹配" },
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "=", desc: "Pencocokan fuzzy" },
+      { op: "==", desc: "Pencocokan persis" },
+      { op: "!=", desc: "Kecualikan" },
     ],
   },
   {
     name: "icp",
     desc: "ICP 备案号",
     ops: [
-      { op: "=", desc: "模糊匹配" },
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "=", desc: "Pencocokan fuzzy" },
+      { op: "==", desc: "Pencocokan persis" },
+      { op: "!=", desc: "Kecualikan" },
     ],
   },
   {
     name: "service_name",
-    desc: "服务名称（非 HTTP 服务）",
+    desc: "Nama Layanan (bukan HTTP Layanan)",
     ops: [
-      { op: "=", desc: "模糊匹配" },
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "=", desc: "Pencocokan fuzzy" },
+      { op: "==", desc: "Pencocokan persis" },
+      { op: "!=", desc: "Kecualikan" },
     ],
   },
   {
     name: "app_name",
-    desc: "应用名称",
+    desc: "Nama Aplikasi",
     ops: [
-      { op: "=", desc: "模糊匹配" },
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "=", desc: "Pencocokan fuzzy" },
+      { op: "==", desc: "Pencocokan persis" },
+      { op: "!=", desc: "Kecualikan" },
     ],
   },
   {
     name: "bundle_id",
-    desc: "应用 Bundle ID",
+    desc: "Aplikasi Bundle ID",
     ops: [
-      { op: "=", desc: "模糊匹配" },
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "=", desc: "Pencocokan fuzzy" },
+      { op: "==", desc: "Pencocokan persis" },
+      { op: "!=", desc: "Kecualikan" },
     ],
   },
   {
     name: "category",
-    desc: "应用分类",
+    desc: "Jenis bagi Aplikasi",
     ops: [
-      { op: "=", desc: "模糊匹配" },
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "=", desc: "Pencocokan fuzzy" },
+      { op: "==", desc: "Pencocokan persis" },
+      { op: "!=", desc: "Kecualikan" },
     ],
   },
   {
     name: "app_icp",
     desc: "应用 ICP 备案",
     ops: [
-      { op: "=", desc: "模糊匹配" },
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "=", desc: "Pencocokan fuzzy" },
+      { op: "==", desc: "Pencocokan persis" },
+      { op: "!=", desc: "Kecualikan" },
     ],
   },
   {
     name: "method",
-    desc: "HTTP 方法 GET/POST/PUT/…",
+    desc: "HTTP Metode GET/POST/PUT/...",
     ops: [
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "==", desc: "Pencocokan persis" },
+      { op: "!=", desc: "Kecualikan" },
     ],
   },
   {
     name: "service_type",
-    desc: "服务类型：http | other",
+    desc: "Tipe Layanan: http | other",
     ops: [
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "==", desc: "Pencocokan persis" },
+      { op: "!=", desc: "Kecualikan" },
     ],
   },
   {
     name: "record_type",
-    desc: "DNS 解析类型 A/CNAME/MX/…",
+    desc: "DNS Urai Tipe A/CNAME/MX/...",
     ops: [
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "==", desc: "Pencocokan persis" },
+      { op: "!=", desc: "Kecualikan" },
     ],
   },
   {
     name: "technology",
     desc: "技术指纹（数组字段）",
     ops: [
-      { op: "=", desc: "模糊匹配" },
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "=", desc: "Pencocokan fuzzy" },
+      { op: "==", desc: "Pencocokan persis" },
+      { op: "!=", desc: "Kecualikan" },
     ],
   },
   {
     name: "port",
-    desc: "端口号（整数）",
+    desc: "Nomor Port (jumlah utuh)",
     ops: [
-      { op: "==", desc: "等于" },
-      { op: "!=", desc: "不等于" },
-      { op: ">", desc: "大于" },
-      { op: ">=", desc: "大于等于" },
-      { op: "<", desc: "小于" },
-      { op: "<=", desc: "小于等于" },
+      { op: "==", desc: "Sama dengan" },
+      { op: "!=", desc: "Tidak sama dengan" },
+      { op: ">", desc: "Pada besar" },
+      { op: ">=", desc: "Sama dengan pada besar" },
+      { op: "<", desc: "Pada kecil" },
+      { op: "<=", desc: "Sama dengan pada kecil" },
     ],
   },
   {
     name: "status_code",
-    desc: "HTTP 状态码（整数）",
+    desc: "HTTP Kode status (jumlah utuh)",
     ops: [
-      { op: "==", desc: "等于" },
-      { op: "!=", desc: "不等于" },
-      { op: ">", desc: "大于" },
-      { op: ">=", desc: "大于等于" },
-      { op: "<", desc: "小于" },
-      { op: "<=", desc: "小于等于" },
+      { op: "==", desc: "Sama dengan" },
+      { op: "!=", desc: "Tidak sama dengan" },
+      { op: ">", desc: "Pada besar" },
+      { op: ">=", desc: "Sama dengan pada besar" },
+      { op: "<", desc: "Pada kecil" },
+      { op: "<=", desc: "Sama dengan pada kecil" },
     ],
   },
-  { name: "company_id", desc: "归属企业 ID（整数）", ops: [{ op: "==", desc: "等于" }] },
-  { name: "task_id", desc: "来源任务 ID（整数）", ops: [{ op: "==", desc: "等于" }] },
+  { name: "company_id", desc: "归属企业 ID（整数）", ops: [{ op: "==", desc: "Sama dengan" }] },
+  { name: "task_id", desc: "Tugas sumber ID(jumlah utuh)", ops: [{ op: "==", desc: "Sama dengan" }] },
 ];
 
 const LOGIC_OPS = [
-  { label: "AND", desc: "且（两个条件都满足）" },
+  { label: "AND", desc: "Dan (cukup Penuh semua item dua)" },
   { label: "OR", desc: "或（满足其中之一）" },
 ];
 
@@ -341,7 +341,7 @@ export function AssetDslSearch({
         <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           ref={inputRef}
-          placeholder="DSL 搜索：domain=example AND status_code>=400"
+          placeholder="DSL Cari: domain=example AND status_code>=400"
           value={query}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
@@ -375,7 +375,7 @@ export function AssetDslSearch({
       </div>
       {query.trim() && !open && (
         <p className="pl-1 text-[11px] text-muted-foreground">
-          {loading ? "搜索中…" : error ? <span className="text-destructive">{error}</span> : `找到 ${count ?? 0} 条`}
+          {loading ? "Mencari..." : error ? <span className="text-destructive">{error}</span> : `Temukan ${count?? 0}`}
         </p>
       )}
     </div>

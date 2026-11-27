@@ -34,13 +34,13 @@ const preparationLabels = {
   summarizing_history: "正在整理早期旁路问答…",
   compressing_snapshot: "正在压缩旁路上下文副本…",
   retrying: "模型上下文超限，正在缩减后重试…",
-  answering: "正在回答…",
+  answering: "Sedang kembali jawab...",
 };
 
 export function SideQuestionButton({ side }: { side: SideQuestions }) {
   if (!side.enabled) return null;
   return (
-    <Button variant="outline" size="sm" onClick={() => side.setOpen(true)} title="/btw 旁路提问">
+    <Button variant="outline" size="sm" onClick={() => side.setOpen(true)} title="/btw tanya sebutkan rute samping">
       <MessageCircleQuestionIcon data-icon="inline-start" />
       旁路提问
     </Button>
@@ -65,9 +65,9 @@ function SidePanel({
   useEffect(() => {
     if (pinned.current && viewport.current) viewport.current.scrollTop = viewport.current.scrollHeight;
   }, [tail?.answer, tail?.id]);
-  const status = { running: "回答中", completed: "已完成", failed: "失败", cancelled: "已停止", interrupted: "已中断" };
+  const status = { running: "Di jawab kembali", completed: "Selesai", failed: "Gagal", cancelled: "Dihentikan", interrupted: "Sudah terputus" };
   return (
-    <section className="flex h-full min-h-0 flex-col bg-background" aria-label="旁路提问面板">
+    <section className="flex h-full min-h-0 flex-col bg-background" aria-label="Panel tanya sebutkan rute samping">
       <div className="flex items-center gap-2 border-b p-3">
         <div className="min-w-0 flex-1">
           <p className="font-medium">
@@ -80,11 +80,11 @@ function SidePanel({
           size="icon-sm"
           onClick={() => setConfirm(true)}
           disabled={!side.items.length || side.busy}
-          aria-label="清空旁路历史"
+          aria-label="Riwayat rute samping Kosongkan"
         >
           <Trash2Icon />
         </Button>
-        <Button variant="ghost" size="icon-sm" onClick={() => side.setOpen(false)} aria-label="关闭旁路面板">
+        <Button variant="ghost" size="icon-sm" onClick={() => side.setOpen(false)} aria-label="Tutup Panel rute samping">
           <XIcon />
         </Button>
       </div>
@@ -135,7 +135,7 @@ function SidePanel({
                 <p className="text-muted-foreground text-xs">
                   最近 {item.context.recent_exchanges} 组问答原文
                   {item.context.history_summarized && " · 含早期问答摘要"}
-                  {item.context.snapshot_summarized && " · 使用主上下文摘要"}
+                  {item.context.snapshot_summarized && "· Ringkasan teks bawah atas utama gunakan membuat"}
                 </p>
               )}
               {item.answer && <Markdown text={item.answer} />}
@@ -163,8 +163,8 @@ function SidePanel({
           <InputGroupTextarea
             rows={1}
             className={cn("overflow-y-auto", inlineComposer ? "max-h-40 min-h-0" : "max-h-36 min-h-9")}
-            aria-label="旁路问题"
-            placeholder="询问当前上下文…"
+            aria-label="Masalah rute samping"
+            placeholder="Tanya tanya atas saat ini teks bawah..."
             value={side.draft}
             maxLength={4000}
             disabled={side.busy}
@@ -184,7 +184,7 @@ function SidePanel({
                 variant="destructive"
                 size="icon-xs"
                 onClick={() => void side.stop()}
-                aria-label="停止旁路回答"
+                aria-label="Hentikan jawab kembali rute samping"
               >
                 <SquareIcon />
               </InputGroupButton>
@@ -195,7 +195,7 @@ function SidePanel({
                 size="icon-xs"
                 onClick={() => void side.ask(side.draft)}
                 disabled={side.busy || !side.draft.trim() || !side.snapshot?.available}
-                aria-label="发送旁路问题"
+                aria-label="Kirim pertanyaan bypass"
               >
                 <ArrowUpIcon />
               </InputGroupButton>

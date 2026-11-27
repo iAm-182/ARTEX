@@ -79,7 +79,7 @@ export function AssetInterceptRulesEditor({
             />
             <Input
               className="w-[120px] shrink-0"
-              placeholder="备注(可选)"
+              placeholder="Catatan (opsional)"
               value={r.note}
               onChange={(e) => update(i, { note: e.target.value })}
             />

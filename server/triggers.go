@@ -42,10 +42,10 @@ type triggerReq struct {
 // at least one condition, and on_tool_call requires a non-empty tool set.
 func validateTrigger(req *triggerReq) string {
 	if req.IntervalSec == 0 && !req.OnFinding && !req.OnGoalMet && !req.OnTaskTimeout && !req.OnToolCall && !req.OnTaskCreate {
-		return "至少选择一种触发条件(定时/发现finding/目标达成/任务超时/工具调用/任务创建)"
+		return "Item Pemicu jenis satu Pilih sedikit hingga (waktu tetap / Temuan finding/ jadi capai Target / Kedaluwarsa Tugas / gunakan sesuaikan Perkakas / Buat Tugas)"
 	}
 	if req.OnToolCall && len(req.ToolNames) == 0 {
-		return "工具调用触发至少选择一个工具"
+		return "Perkakas satu Pilih sedikit hingga Pemicu gunakan sesuaikan Perkakas"
 	}
 	return ""
 }
@@ -56,7 +56,7 @@ func (s *Server) pgCreateTrigger(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if a.Builtin {
-		writeErr(w, 400, "触发器仅支持自定义 agent")
+		writeErr(w, 400, "Kustom mendukung hanya perangkat Pemicu agent")
 		return
 	}
 	var req triggerReq
