@@ -32,8 +32,11 @@ func (s SideQuestionService) Answer(ctx context.Context, req llm.CompletionReque
 				out.Text += ev.Text
 			case llm.SEToolUseStart:
 				out.ToolUse = true
-			case llm.SEMessageStart, llm.SEMessageDelta:
+			case llm.SEMessageStart:
 				out.Usage.Add(ev.Usage)
+			case llm.SEMessageDelta:
+				// message_delta may echo message_start's input side: MergeEcho, not Add.
+				out.Usage.MergeEcho(ev.Usage)
 			case llm.SEMessageStop:
 				complete = true
 			}
@@ -46,7 +49,7 @@ func (s SideQuestionService) Answer(ctx context.Context, req llm.CompletionReque
 			}
 		}
 		if err == nil && !complete {
-			err = errors.New("Terputus Respons Model, Silakan tanya sebutkan Baru ulang")
+			err = errors.New("model response was interrupted, please ask again")
 		}
 	} else {
 		var msg llm.Message
@@ -58,9 +61,9 @@ func (s SideQuestionService) Answer(ctx context.Context, req llm.CompletionReque
 	}
 	if err == nil && strings.TrimSpace(out.Text) == "" {
 		if out.ToolUse {
-			out.Text = "Samping saat ini Operasi Perkakas Eksekusi tidak dapat tanya sebutkan rute, Silakan Permintaan Operasi keluar kirim di Sesi utama Di."
+			out.Text = "Side questions cannot execute tool operations; please send operation requests in the main session."
 		} else {
-			err = errors.New("Model Tidak ada Mengembalikan jawab kembali")
+			err = errors.New("model did not return an answer")
 		}
 	}
 	return out, err

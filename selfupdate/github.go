@@ -12,7 +12,7 @@ import (
 
 // Repo 是发布源。写死而不是做成配置项：更新源可配等于给任何能改配置的人一条
 // 远程代码执行通道，对一个渗透测试平台来说这个口子开不得。
-const Repo = "Autumn-27/artex"
+const Repo = "iAm-182/ARTEX"
 
 // latestURL 是 GitHub 的"最新正式版"接口。它会自动跳过 prerelease 和 draft。
 const latestURL = "https://api.github.com/repos/" + Repo + "/releases/latest"
@@ -66,25 +66,25 @@ func NewClient(proxy string) *http.Client {
 		Timeout:   30 * time.Minute, // 下载整包，不能按请求级超时卡死
 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
 			if len(via) >= 10 {
-				return fmt.Errorf("Lewat jumlah kali ke tetap ulang banyak")
+				return fmt.Errorf("too many redirects")
 			}
 			return checkURL(req.URL)
 		},
 	}
 }
 
-// checkURL 强制 https + 域名白名单。
+// checkURL enforces HTTPS and the GitHub host allowlist.
 func checkURL(u *url.URL) error {
 	if u.Scheme != "https" {
-		return fmt.Errorf("Tolak bukan HTTPS Alamat: %s", u.Scheme+"://"+u.Host)
+		return fmt.Errorf("refusing non-HTTPS URL: %s", u.Scheme+"://"+u.Host)
 	}
 	if !allowedHosts[strings.ToLower(u.Hostname())] {
-		return fmt.Errorf("Tolak bukan GitHub Domain: %s", u.Hostname())
+		return fmt.Errorf("refusing non-GitHub host: %s", u.Hostname())
 	}
 	return nil
 }
 
-// FetchLatest 查询最新正式版。
+// FetchLatest queries the latest official GitHub release.
 func FetchLatest(ctx context.Context, c *http.Client) (*Release, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, latestURL, nil)
 	if err != nil {
@@ -98,26 +98,25 @@ func FetchLatest(ctx context.Context, c *http.Client) (*Release, error) {
 
 	resp, err := c.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("Akses GitHub Gagal (dapat didi Pengaturan Sistem Proxy situasi semua Konfigurasi dalam): %w", err)
+		return nil, fmt.Errorf("failed to reach GitHub (configure a global proxy in System Settings if behind a firewall): %w", err)
 	}
 	defer resp.Body.Close()
 
 	switch {
 	case resp.StatusCode == http.StatusForbidden, resp.StatusCode == http.StatusTooManyRequests:
-		// 未认证的 GitHub API 是每 IP 每小时 60 次，共用出口 IP 时很容易撞上。
-		return nil, fmt.Errorf("GitHub 接口限流（每小时 60 次），请稍后再试")
+		return nil, fmt.Errorf("GitHub API rate limit reached (60 requests/hour per IP); please retry later")
 	case resp.StatusCode == http.StatusNotFound:
-		return nil, fmt.Errorf("仓库 %s 尚未发布任何正式版本", Repo)
+		return nil, fmt.Errorf("no releases published yet for repository %s", Repo)
 	case resp.StatusCode != http.StatusOK:
-		return nil, fmt.Errorf("GitHub Mengembalikan %d", resp.StatusCode)
+		return nil, fmt.Errorf("GitHub returned HTTP %d", resp.StatusCode)
 	}
 
 	var rel Release
 	if err := json.NewDecoder(resp.Body).Decode(&rel); err != nil {
-		return nil, fmt.Errorf("Gagal mengurai Release: %w", err)
+		return nil, fmt.Errorf("decode GitHub release: %w", err)
 	}
 	if strings.TrimSpace(rel.TagName) == "" {
-		return nil, fmt.Errorf("Release Tidak ada tag")
+		return nil, fmt.Errorf("release has no tag_name")
 	}
 	return &rel, nil
 }

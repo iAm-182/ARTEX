@@ -6,7 +6,7 @@ import (
 	"github.com/Autumn-27/artex/db"
 )
 
-// ---------- P3 agent triggers (仅自定义 agent) ----------
+// ---------- P3 agent triggers (custom agents only) ----------
 
 func (s *Server) pgListTriggers(w http.ResponseWriter, r *http.Request) {
 	pg, a, ok := s.agentByKey(w, r)
@@ -42,10 +42,10 @@ type triggerReq struct {
 // at least one condition, and on_tool_call requires a non-empty tool set.
 func validateTrigger(req *triggerReq) string {
 	if req.IntervalSec == 0 && !req.OnFinding && !req.OnGoalMet && !req.OnTaskTimeout && !req.OnToolCall && !req.OnTaskCreate {
-		return "Item Pemicu jenis satu Pilih sedikit hingga (waktu tetap / Temuan finding/ jadi capai Target / Kedaluwarsa Tugas / gunakan sesuaikan Perkakas / Buat Tugas)"
+		return "select at least one trigger condition (interval/finding/goal met/task timeout/tool call/task create)"
 	}
 	if req.OnToolCall && len(req.ToolNames) == 0 {
-		return "Perkakas satu Pilih sedikit hingga Pemicu gunakan sesuaikan Perkakas"
+		return "tool-call trigger requires selecting at least one tool"
 	}
 	return ""
 }
@@ -56,11 +56,11 @@ func (s *Server) pgCreateTrigger(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if a.Builtin {
-		writeErr(w, 400, "Kustom mendukung hanya perangkat Pemicu agent")
+		writeErr(w, 400, "triggers are only supported for custom agents")
 		return
 	}
 	var req triggerReq
-	if err := decode(r, &req); err != nil {
+	if err := decode(w, r, &req); err != nil {
 		writeErr(w, 400, err.Error())
 		return
 	}
@@ -96,7 +96,7 @@ func (s *Server) pgUpdateTrigger(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req triggerReq
-	if err := decode(r, &req); err != nil {
+	if err := decode(w, r, &req); err != nil {
 		writeErr(w, 400, err.Error())
 		return
 	}

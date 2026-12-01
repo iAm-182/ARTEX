@@ -1,26 +1,28 @@
-// 渠道字段表与配置值的解析工具。
+import { t } from "@/i18n";
+
+// Channel field table and config-value parsing helpers.
 //
-// 与页面拆开是因为这一份是**数据**而不是视图：它描述每种渠道有哪些字段、
-// 各自该用什么控件，以及表单文本到配置值（JSON）的双向转换。
-// 单独放一个文件后，新增渠道只需要动这里，页面本身不必改。
-// 渠道类型的展示名与简介。放在前端是因为它只影响文案，后端不需要知道。
+// This lives apart from the page because it is **data**, not a view: it describes which fields each channel has,
+// which control each field uses, and the two-way conversion between form text and config values (JSON).
+// In its own file, adding a channel only touches this file — the page itself needs no changes.
+// Display names and blurbs for channel types. Kept in the frontend because they only affect copy; the backend does not need to know.
 export const KIND_LABEL: Record<string, string> = {
   dingtalk: "DingTalk",
   feishu: "Feishu",
-  wecom: "企业微信",
-  webhook: "Umum Webhook",
+  wecom: "WeCom",
+  webhook: t("Generic Webhook"),
   telegram: "Telegram",
-  email: "Email",
+  email: t("Email"),
 };
 
-// 各渠道的配置字段定义。
+// Config field definitions per channel.
 //
-// 这里刻意保留一份前端字段表，而不是让后端下发 schema：后端只负责
-// Validate（必填/格式），UI 需要的是布局与控件类型，两者关注的不是同一件事。
-// 唯一的耦合点是 secret_keys —— 哪些字段该渲染成密码框由后端给出，
-// 因为只有渠道实现自己清楚哪些值算凭据（企业微信的整个 Webhook 就是凭据，
-// 而钉钉的只是其中一个 secret）。新增渠道时这里少一个条目只会让表单变空白，
-// 不会静默出错（下面的 hasFields 会提示）。
+// A frontend field table is kept here deliberately instead of having the backend send down a schema: the backend only does
+// Validate (required/format), while the UI needs layout and control types — not the same concern.
+// The single coupling point is secret_keys — which fields render as password inputs comes from the backend,
+// because only the channel implementation knows which values are credentials (WeCom's entire Webhook is the credential,
+// whereas DingTalk's is just one secret). A missing entry here for a new channel only blanks the form;
+// it does not fail silently (hasFields below surfaces it).
 export type FieldKind = "text" | "password" | "number" | "select" | "textarea" | "switch" | "kv" | "list";
 export interface FieldDef {
   key: string;
@@ -34,56 +36,55 @@ export const CHANNEL_FIELDS: Record<string, FieldDef[]> = {
   dingtalk: [
     {
       key: "webhook",
-      label: "Webhook Alamat",
+      label: "Webhook URL",
       kind: "text",
       placeholder: "https://oapi.dingtalk.com/robot/send?access_token=...",
     },
     {
       key: "secret",
-      label: "加签密钥",
+      label: t("Signing secret"),
       kind: "password",
-      help: "机器人安全设置选「加签」时填写；选「自定义关键词」或未开启安全设置则留空",
+      help: t("Fill in when the robot's security settings use 'Sign'; leave empty for 'Custom keywords' or when no security setting is enabled"),
     },
   ],
   feishu: [
     {
       key: "webhook",
-      label: "Webhook Alamat",
+      label: "Webhook URL",
       kind: "text",
       placeholder: "https://open.feishu.cn/open-apis/bot/v2/hook/...",
     },
-    { key: "secret", label: "Kunci verifikasi tanda tangan", kind: "password", help: "Mulai buka orang mesin “ verifikasi tanda tangan ” isi waktu, tinggalkan jika tidak Kosong" },
+    { key: "secret", label: t("Signature verification secret"), kind: "password", help: t("Fill in when the robot enables 'Signature verification'; otherwise leave empty") },
   ],
   wecom: [
     {
       key: "webhook",
-      label: "Webhook Alamat",
+      label: "Webhook URL",
       kind: "text",
       placeholder: "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=...",
     },
   ],
   webhook: [
-    { key: "url", label: "Target URL", kind: "text", placeholder: "https://your-endpoint.example.com/hook" },
+    { key: "url", label: t("Target URL"), kind: "text", placeholder: "https://your-endpoint.example.com/hook" },
     {
       key: "method",
-      label: "Metode Permintaan",
+      label: t("HTTP method"),
       kind: "select",
       options: [
-        { value: "POST", label: "POST(badan Permintaan bawa)" },
-        { value: "PUT", label: "PUT(badan Permintaan bawa)" },
-        { value: "PATCH", label: "PATCH(badan Permintaan bawa)" },
-        { value: "GET", label: "GET(tidak bawa badan Permintaan)" },
+        { value: "POST", label: t("POST (with body)") },
+        { value: "PUT", label: t("PUT (with body)") },
+        { value: "PATCH", label: t("PATCH (with body)") },
+        { value: "GET", label: t("GET (no body)") },
       ],
     },
-    { key: "headers", label: "Kepala Permintaan Kustom", kind: "kv", help: "Setiap baris KEY=VALUE, Contoh: Authorization=Bearer xxx" },
+    { key: "headers", label: t("Custom headers"), kind: "kv", help: t("One KEY=VALUE per line, e.g. Authorization=Bearer xxx") },
     {
       key: "body_template",
-      label: "Templat badan Permintaan",
+      label: t("Body template"),
       kind: "textarea",
-      help:
-        "Templat Default atur dalam gunakan Kosong tinggalkan. Variabel: {{.Title}} {{.Batch}} {{.Count}} {{.HomeURL}} {{.SentAt}}," +
-        "Dengan dan range.Items bawah.Name/.VulnClass/.Severity/.Summary/.Assets/.DetailURL/.StatusLabel." +
-        "插入字符串请用 {{json .Xxx}} 而不是 {{.Xxx}}，否则标题里的引号会破坏 JSON。",
+      help: t(
+        "Leave empty to use the built-in default template. Variables: {{.Title}} {{.Batch}} {{.Count}} {{.HomeURL}} {{.SentAt}}, plus .Name/.VulnClass/.Severity/.Summary/.Assets/.DetailURL/.StatusLabel under range .Items. Use {{json .Xxx}} instead of {{.Xxx}} to insert strings, or quotes in titles will break the JSON.",
+      ),
     },
   ],
   telegram: [
@@ -91,35 +92,35 @@ export const CHANNEL_FIELDS: Record<string, FieldDef[]> = {
     { key: "chat_id", label: "Chat ID", kind: "text", placeholder: "-1001234567890" },
     {
       key: "base_url",
-      label: "API Alamat",
+      label: "API URL",
       kind: "text",
       placeholder: "https://api.telegram.org",
-      help: "留空用官方地址；自建 Bot API 反代时填写",
+      help: t("Leave empty for the official URL; fill in when proxying a self-hosted Bot API"),
     },
   ],
   email: [
-    { key: "host", label: "SMTP Server", kind: "text", placeholder: "smtp.example.com" },
+    { key: "host", label: t("SMTP server"), kind: "text", placeholder: "smtp.example.com" },
     {
       key: "port",
-      label: "Port",
+      label: t("Port"),
       kind: "number",
       placeholder: "587",
-      help: "587 走 STARTTLS；465 请把「隐式 TLS」打开",
+      help: t("587 uses STARTTLS; for 465 turn 'Implicit TLS' on"),
     },
-    { key: "username", label: "Akun", kind: "text" },
-    { key: "password", label: "Kata sandi / kode Otorisasi", kind: "password" },
-    { key: "from", label: "Orang item kirim", kind: "text", placeholder: "artex@example.com" },
-    { key: "to", label: "Orang item terima", kind: "list", help: "多个地址用逗号分隔" },
-    { key: "tls", label: "隐式 TLS", kind: "switch", help: "465 端口打开；587 保持关闭（会自动 STARTTLS）" },
+    { key: "username", label: t("Account"), kind: "text" },
+    { key: "password", label: t("Password / auth code"), kind: "password" },
+    { key: "from", label: t("From"), kind: "text", placeholder: "artex@example.com" },
+    { key: "to", label: t("Recipients"), kind: "list", help: t("Separate multiple addresses with commas") },
+    { key: "tls", label: t("Implicit TLS"), kind: "switch", help: t("On for port 465; keep off for 587 (STARTTLS is automatic)") },
   ],
 };
 
 export const SEVERITY_OPTIONS = [
-  { value: "", label: "Tidak terbatas" },
-  { value: "low", label: "Rendah dan di atas" },
-  { value: "medium", label: "Sedang dan di atas" },
-  { value: "high", label: "Tinggi dan di atas" },
-  { value: "critical", label: "Kritis hanya" },
+  { value: "", label: t("All severities") },
+  { value: "low", label: t("Low and above") },
+  { value: "medium", label: t("Medium and above") },
+  { value: "high", label: t("High and above") },
+  { value: "critical", label: t("Critical only") },
 ];
 
 export type ChannelForm = {
@@ -152,30 +153,30 @@ export const emptyForm = (kind: string): ChannelForm => ({
   onStatusChange: false,
 });
 
-// parseKV 解析「每行 KEY=VALUE」的文本域。
+// parseKV parses a "KEY=VALUE per line" textarea.
 export function parseKV(text: string): Record<string, string> {
   const out: Record<string, string> = {};
   for (const line of text.split("\n")) {
-    const t = line.trim();
-    if (!t) continue;
-    const i = t.indexOf("=");
-    if (i > 0) out[t.slice(0, i).trim()] = t.slice(i + 1).trim();
+    const ln = line.trim();
+    if (!ln) continue;
+    const i = ln.indexOf("=");
+    if (i > 0) out[ln.slice(0, i).trim()] = ln.slice(i + 1).trim();
   }
   return out;
 }
-// parseIDs 解析逗号/空白分隔的 id 列表。
+// parseIDs parses a comma/whitespace-separated id list.
 export function parseIDs(text: string): number[] {
   return text
-    .split(/[\s,，]+/)
+    .split(/[\s,]+/)
     .map((s) => s.trim())
     .filter(Boolean)
     .map((s) => Number(s))
     .filter((n) => Number.isFinite(n) && n > 0);
 }
-// parseKeywords 解析行/逗号分隔的关键词列表（漏洞类型名可能含空格，所以按行或逗号切）。
+// parseKeywords parses a line/comma-separated keyword list (vulnerability type names may contain spaces, hence splitting on lines or commas).
 export function parseKeywords(text: string): string[] {
   return text
-    .split(/[\n,，]+/)
+    .split(/[\n,]+/)
     .map((s) => s.trim())
     .filter(Boolean);
 }

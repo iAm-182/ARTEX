@@ -43,6 +43,8 @@ import { parseCompanyScopeText } from "@/lib/company-scope";
 import { taskAssetSourceLabel } from "@/lib/task-assets";
 import type { Asset, NewAssetType } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { setVisibleInterval } from "@/lib/polling";
+import { t } from "@/i18n";
 
 const PAGE_SIZES = [25, 50, 100, 200];
 
@@ -57,12 +59,12 @@ const METHOD_COLOR: Record<string, string> = {
 };
 
 const TABS: { key: NewAssetType; label: string; icon: LucideIcon }[] = [
-  { key: "root_domain", label: "Domain utama", icon: GlobeIcon },
+  { key: "root_domain", label: t("Root domain"), icon: GlobeIcon },
   { key: "ip", label: "IP", icon: NetworkIcon },
-  { key: "subdomain", label: "Subdomain", icon: GlobeIcon },
-  { key: "app", label: "Aplikasi", icon: SmartphoneIcon },
-  { key: "service", label: "Layanan", icon: LayoutTemplateIcon },
-  { key: "endpoint", label: "Antarmuka", icon: LinkIcon },
+  { key: "subdomain", label: t("Subdomain"), icon: GlobeIcon },
+  { key: "app", label: t("App"), icon: SmartphoneIcon },
+  { key: "service", label: t("Service"), icon: LayoutTemplateIcon },
+  { key: "endpoint", label: t("Endpoint"), icon: LinkIcon },
 ];
 
 function firstText(values: Array<string | undefined>, fallback: string): string {
@@ -133,7 +135,10 @@ function Chips({ items, mono }: { items: string[]; mono?: boolean }) {
 
 function SourceCell({ asset }: { asset: Asset }) {
   const source = firstText([asset.task_source], "legacy");
-  const summary = firstText([asset.task_source_summary], "由历史任务资产关联迁移，暂无更详细来源说明");
+  const summary = firstText(
+    [asset.task_source_summary],
+    t("Migrated from a historical task's asset association; no more detailed source information"),
+  );
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -146,7 +151,7 @@ function SourceCell({ asset }: { asset: Asset }) {
           <span className="font-medium">{taskAssetSourceLabel(source)}</span>
           <span className="[overflow-wrap:anywhere]">{summary}</span>
           {asset.task_source_node_id ? (
-            <span className="font-mono opacity-80">来源节点 #{asset.task_source_node_id}</span>
+            <span className="font-mono opacity-80">{t("Source node #{id}", { id: asset.task_source_node_id })}</span>
           ) : null}
         </div>
       </TooltipContent>
@@ -192,7 +197,7 @@ function AssetCard({
     tableRows = (
       <TableRow>
         <TableCell colSpan={cols.length} className="py-10 text-center text-muted-foreground text-sm">
-          当前分类暂无测试资产
+          {t("No test assets in this category yet")}
         </TableCell>
       </TableRow>
     );
@@ -227,7 +232,7 @@ function AssetCard({
               <SelectGroup>
                 {PAGE_SIZES.map((value) => (
                   <SelectItem key={value} value={String(value)}>
-                    {value} / 页
+                    {t("{count} / page", { count: value })}
                   </SelectItem>
                 ))}
               </SelectGroup>
@@ -243,7 +248,7 @@ function AssetCard({
                 size="icon-sm"
                 disabled={page <= 0}
                 onClick={() => onPage(Math.max(0, page - 1))}
-                aria-label="Halaman sebelumnya"
+                aria-label={t("Previous page")}
               >
                 <ChevronLeftIcon />
               </Button>
@@ -255,7 +260,7 @@ function AssetCard({
                 size="icon-sm"
                 disabled={page + 1 >= pageCount}
                 onClick={() => onPage(Math.min(pageCount - 1, page + 1))}
-                aria-label="Halaman berikutnya"
+                aria-label={t("Next page")}
               >
                 <ChevronRightIcon />
               </Button>
@@ -293,11 +298,16 @@ function AddTaskAssetsSheet({
     try {
       const result = await api.registerTaskAssetScopes(taskId, parsedScope.rules);
       const assetSummary = result.assets_linked + result.assets_existing;
-      toast.success(`Sudah daftarkan ${result.requested} cakupan, Terkait ${assetSummary} Domain item /IP Aset`);
+      toast.success(
+        t("Registered {scopes} scopes, linked {assets} domain/IP assets", {
+          scopes: result.requested,
+          assets: assetSummary,
+        }),
+      );
       onAttached();
       onOpenChange(false);
     } catch (reason) {
-      toast.error(`Tambah Baru Gagal: ${String((reason as Error)?.message?? reason)}`);
+      toast.error(t("Failed to add: {error}", { error: String((reason as Error)?.message ?? reason) }));
     } finally {
       setSaving(false);
     }
@@ -307,9 +317,11 @@ function AddTaskAssetsSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-full sm:max-w-xl">
         <SheetHeader>
-          <SheetTitle>新增测试资产</SheetTitle>
+          <SheetTitle>{t("Add test assets")}</SheetTitle>
           <SheetDescription>
-            直接填写测试范围。域名和 IP 会创建或复用全局资产；CIDR、ICP 和关键词作为 Agent 范围上下文。
+            {t(
+              "Enter the test scope directly. Domains and IPs create or reuse global assets; CIDRs, ICP records, and keywords act as agent scope context.",
+            )}
           </SheetDescription>
         </SheetHeader>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4">
@@ -318,20 +330,24 @@ function AddTaskAssetsSheet({
             value={scopeText}
             onValueChange={setScopeText}
             parsed={parsedScope}
-            label="Pengujian Aset dan cakupan"
-            description="每行一条，自动识别域名、IP、CIDR、ICP 备案和关键词。"
+            label={t("Test assets and scope")}
+            description={t(
+              "One entry per line; domains, IPs, CIDRs, ICP records, and keywords are recognized automatically.",
+            )}
           />
         </div>
         <SheetFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
-            取消
+            {t("Cancel")}
           </Button>
           <Button
             onClick={() => void attach()}
             disabled={saving || parsedScope.rules.length === 0 || parsedScope.errors.length > 0}
           >
             {saving ? <Spinner data-icon="inline-start" /> : <PlusIcon data-icon="inline-start" />}
-            登记 {parsedScope.rules.length > 0 ? parsedScope.rules.length : ""} 条
+            {parsedScope.rules.length > 0
+              ? t("Register {count} entries", { count: parsedScope.rules.length })
+              : t("Register entries")}
           </Button>
         </SheetFooter>
       </SheetContent>
@@ -404,7 +420,7 @@ export function AssetsTab({ taskId }: { taskId: string }) {
           setRows([]);
           setTotal(0);
         } else {
-          toast.error(`Gagal memuat Aset Tugas: ${message}`);
+          toast.error(t("Failed to load task assets: {error}", { error: message }));
         }
       } finally {
         if (active && assetsRequestRef.current === request) {
@@ -415,11 +431,11 @@ export function AssetsTab({ taskId }: { taskId: string }) {
     };
     // Debounce DSL keystrokes; plain (re)loads and polling run immediately.
     const debounce = setTimeout(() => void load(), dsl ? 400 : 0);
-    const timer = setInterval(() => void load(), 10_000);
+    const stopPolling = setVisibleInterval(() => void load(), 10_000);
     return () => {
       active = false;
       clearTimeout(debounce);
-      clearInterval(timer);
+      stopPolling();
     };
   }, [page, query, refreshKey, size, tab, taskId]);
 
@@ -438,11 +454,11 @@ export function AssetsTab({ taskId }: { taskId: string }) {
     setRemoving(true);
     try {
       await api.detachTaskAsset(taskId, removeTarget.id);
-      toast.success(`Sudah ${assetLabel(removeTarget)} keluar pindah Tugas saat ini`);
+      toast.success(t("Removed {label} from the current task", { label: assetLabel(removeTarget) }));
       setRemoveTarget(null);
       refresh();
     } catch (reason) {
-      toast.error(`Keluar pindah Gagal: ${String((reason as Error)?.message?? reason)}`);
+      toast.error(t("Failed to remove: {error}", { error: String((reason as Error)?.message ?? reason) }));
     } finally {
       setRemoving(false);
     }
@@ -453,8 +469,8 @@ export function AssetsTab({ taskId }: { taskId: string }) {
       variant="ghost"
       size="icon-sm"
       onClick={() => setRemoveTarget(asset)}
-      aria-label={`Aset ${assetLabel(asset)} Tugas keluar pindah`}
-      title="Tugas keluar pindah"
+      aria-label={t("Remove asset {label} from the task", { label: assetLabel(asset) })}
+      title={t("Remove from task")}
     >
       <Trash2Icon />
     </Button>
@@ -477,12 +493,14 @@ export function AssetsTab({ taskId }: { taskId: string }) {
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="font-medium text-sm">测试资产</h2>
-          <p className="text-muted-foreground text-xs">当前任务共关联 {totalAll} 项资产</p>
+          <h2 className="font-medium text-sm">{t("Test assets")}</h2>
+          <p className="text-muted-foreground text-xs">
+            {t("This task is linked to {count} assets in total", { count: totalAll })}
+          </p>
         </div>
         <Button size="sm" onClick={() => setAddOpen(true)}>
           <PlusIcon data-icon="inline-start" />
-          新增测试资产
+          {t("Add test assets")}
         </Button>
       </div>
 
@@ -506,7 +524,7 @@ export function AssetsTab({ taskId }: { taskId: string }) {
         {searchBox}
 
         <TabsContent value="root_domain" className="mt-0 flex min-h-0 flex-1 flex-col">
-          <AssetCard cols={["Domain", "Pendaftaran ICP", "Sumber", "Operasi"]} {...commonCardProps}>
+          <AssetCard cols={[t("Domain"), t("ICP record"), t("Source"), t("Actions")]} {...commonCardProps}>
             {rows.map((asset) => (
               <TableRow key={asset.id}>
                 <TableCell className="font-medium font-mono text-xs">{asset.domain}</TableCell>
@@ -521,7 +539,10 @@ export function AssetsTab({ taskId }: { taskId: string }) {
         </TabsContent>
 
         <TabsContent value="ip" className="mt-0 flex min-h-0 flex-1 flex-col">
-          <AssetCard cols={["IP", "C paragraf", "Ikat Domain", "Port letakkan buka", "Sumber", "Operasi"]} {...commonCardProps}>
+          <AssetCard
+            cols={["IP", t("C segment"), t("Bound domains"), t("Open ports"), t("Source"), t("Actions")]}
+            {...commonCardProps}
+          >
             {rows.map((asset) => (
               <TableRow key={asset.id}>
                 <TableCell className="font-medium font-mono text-xs">{asset.ip}</TableCell>
@@ -547,7 +568,10 @@ export function AssetsTab({ taskId }: { taskId: string }) {
         </TabsContent>
 
         <TabsContent value="subdomain" className="mt-0 flex min-h-0 flex-1 flex-col">
-          <AssetCard cols={["Domain", "Domain utama", "Urai Tipe", "Urai nilai", "Sumber", "Operasi"]} {...commonCardProps}>
+          <AssetCard
+            cols={[t("Domain"), t("Root domain"), t("Record type"), t("Record value"), t("Source"), t("Actions")]}
+            {...commonCardProps}
+          >
             {rows.map((asset) => (
               <TableRow key={asset.id}>
                 <TableCell className="font-medium font-mono text-xs">{asset.domain}</TableCell>
@@ -566,7 +590,10 @@ export function AssetsTab({ taskId }: { taskId: string }) {
         </TabsContent>
 
         <TabsContent value="app" className="mt-0 flex min-h-0 flex-1 flex-col">
-          <AssetCard cols={["Aplikasi", "Alamat", "Jenis bagi", "Judul", "Fingerprint", "Sumber", "Operasi"]} {...commonCardProps}>
+          <AssetCard
+            cols={[t("App"), t("Address"), t("Category"), t("Title"), t("Fingerprints"), t("Source"), t("Actions")]}
+            {...commonCardProps}
+          >
             {rows.map((asset) => (
               <TableRow key={asset.id}>
                 <TableCell className="max-w-48 truncate font-medium text-xs">{asset.app_name || "—"}</TableCell>
@@ -589,7 +616,16 @@ export function AssetsTab({ taskId }: { taskId: string }) {
 
         <TabsContent value="service" className="mt-0 flex min-h-0 flex-1 flex-col">
           <AssetCard
-            cols={["Alamat / Layanan", "Kode status", "Judul", "Panjang Respons", "Fingerprint", "Autentikasi", "Sumber", "Operasi"]}
+            cols={[
+              t("Address / service"),
+              t("Status code"),
+              t("Title"),
+              t("Response size"),
+              t("Fingerprints"),
+              t("Auth"),
+              t("Source"),
+              t("Actions"),
+            ]}
             {...commonCardProps}
           >
             {rows.map((asset) => {
@@ -630,7 +666,7 @@ export function AssetsTab({ taskId }: { taskId: string }) {
                             className="inline-flex items-center gap-1 text-[11px]"
                           >
                             <KeyRoundIcon className="size-3 text-muted-foreground" />
-                            <span className="font-mono">{item.type || item.username || "Autentikasi"}</span>
+                            <span className="font-mono">{item.type || item.username || t("Auth")}</span>
                           </span>
                         );
                       })
@@ -647,7 +683,7 @@ export function AssetsTab({ taskId }: { taskId: string }) {
         </TabsContent>
 
         <TabsContent value="endpoint" className="mt-0 flex min-h-0 flex-1 flex-col">
-          <AssetCard cols={["Metode", "Alamat Lengkap", "Parameter", "Sumber", "Operasi"]} {...commonCardProps}>
+          <AssetCard cols={[t("Method"), t("Full URL"), t("Params"), t("Source"), t("Actions")]} {...commonCardProps}>
             {rows.map((asset) => (
               <TableRow key={asset.id}>
                 <TableCell className="w-16">
@@ -680,14 +716,16 @@ export function AssetsTab({ taskId }: { taskId: string }) {
       <AlertDialog open={Boolean(removeTarget)} onOpenChange={(open) => !open && !removing && setRemoveTarget(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>移出当前任务？</AlertDialogTitle>
+            <AlertDialogTitle>{t("Remove from this task?")}</AlertDialogTitle>
             <AlertDialogDescription className="[overflow-wrap:anywhere]">
-              {removeTarget ? `" ${assetLabel(removeTarget)} " dari Tugas saat ini Pengujian keluar pindah di Aset.` : ""}
-              全局资产、关联流量和历史黑板锚点会继续保留。
+              {removeTarget
+                ? `${t('Remove "{label}" from this task\'s test assets.', { label: assetLabel(removeTarget) })} `
+                : ""}
+              {t("Global assets, linked traffic, and historical blackboard anchors are kept.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={removing}>取消</AlertDialogCancel>
+            <AlertDialogCancel disabled={removing}>{t("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               disabled={removing}
@@ -697,7 +735,7 @@ export function AssetsTab({ taskId }: { taskId: string }) {
               }}
             >
               {removing ? <Spinner data-icon="inline-start" /> : <Trash2Icon data-icon="inline-start" />}
-              {removing ? "Di keluar pindah" : "Konfirmasi keluar pindah"}
+              {removing ? t("Removing") : t("Remove")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

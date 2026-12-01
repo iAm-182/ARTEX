@@ -457,3 +457,42 @@ func TestSettleIsNoopWithoutMarker(t *testing.T) {
 		t.Error("无标记时 settle 不应影响任何文件")
 	}
 }
+
+func TestExtractBinaryCrossPlatform(t *testing.T) {
+	dir := t.TempDir()
+	zipPath := filepath.Join(dir, "release.zip")
+	wantName := "artex"
+	if runtime.GOOS == "windows" {
+		wantName = "artex.exe"
+	}
+
+	f, err := os.Create(zipPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	zw := zip.NewWriter(f)
+	for name, body := range map[string]string{
+		"artex-0.7.0-pkg/README.md":   "readme",
+		"artex-0.7.0-pkg/" + wantName: "MZ-mock-binary-payload",
+	} {
+		w, err := zw.Create(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := w.Write([]byte(body)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := zw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	f.Close()
+
+	dst := filepath.Join(dir, "extracted-"+wantName)
+	if err := extractBinary(zipPath, dst); err != nil {
+		t.Fatalf("extractBinary: %v", err)
+	}
+	if got := readAll(t, dst); got != "MZ-mock-binary-payload" {
+		t.Fatalf("unexpected extracted payload: %q", got)
+	}
+}

@@ -54,7 +54,7 @@ func (s *Server) sendWorkerMessage(w http.ResponseWriter, r *http.Request) {
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		var tooLarge *http.MaxBytesError
 		if errors.As(err, &tooLarge) {
-			writeErr(w, http.StatusRequestEntityTooLarge, "Lewat badan Permintaan besar")
+			writeErr(w, http.StatusRequestEntityTooLarge, "Request body too large")
 			return
 		}
 		writeErr(w, http.StatusBadRequest, "bad json: "+err.Error())
@@ -63,15 +63,15 @@ func (s *Server) sendWorkerMessage(w http.ResponseWriter, r *http.Request) {
 	message := strings.TrimSpace(req.Message)
 	requestID := strings.TrimSpace(req.RequestID)
 	if message == "" {
-		writeErr(w, http.StatusBadRequest, "Pesan tidak boleh kosong")
+		writeErr(w, http.StatusBadRequest, "Message cannot be empty")
 		return
 	}
 	if len([]rune(message)) > 4000 {
-		writeErr(w, http.StatusBadRequest, "Lewat melebihi tidak dapat Pesan 4000 karakter")
+		writeErr(w, http.StatusBadRequest, "Message must not exceed 4000 characters")
 		return
 	}
 	if !validWorkerMessageRequestID(requestID) {
-		writeErr(w, http.StatusBadRequest, "request_id adalah harus 1-128 induk karakter posisi, Angka, -, _,. atau:")
+		writeErr(w, http.StatusBadRequest, "request_id must be 1-128 characters of letters, digits, -, _, . or :")
 		return
 	}
 
@@ -79,22 +79,22 @@ func (s *Server) sendWorkerMessage(w http.ResponseWriter, r *http.Request) {
 	// instead of a silent no-op. The intent itself must be paused: the UI flow is
 	// interrupt (pause) first, then send.
 	if s.engine.IsDeleting(t.ID) {
-		writeErr(w, http.StatusConflict, "Tugas sedang dihapus, Tidak dapat ke Worker Kirim pesan")
+		writeErr(w, http.StatusConflict, "Task is being deleted; cannot send a message to the Worker")
 		return
 	}
 	lifecycle := t.lifecycleSnapshot()
 	switch {
 	case lifecycle.Paused || s.engine.IsPaused(t.ID):
-		writeErr(w, http.StatusConflict, "Dijeda Tugas, Silakan ke lagi Tugas Pemulihan dulu Worker Kirim pesan")
+		writeErr(w, http.StatusConflict, "Task is paused; resume the task before sending a message to the Worker")
 		return
 	case lifecycle.Queued:
-		writeErr(w, http.StatusConflict, "Tugas di antre Tidak dapat ke Worker Kirim pesan")
+		writeErr(w, http.StatusConflict, "A queued task cannot receive Worker messages")
 		return
 	case isTerminalStatus(lifecycle.Status):
-		writeErr(w, http.StatusConflict, "Tugas status akhir Tidak dapat ke Worker Kirim pesan")
+		writeErr(w, http.StatusConflict, "A terminal task cannot receive Worker messages")
 		return
 	case s.engine.isSettling(t.ID):
-		writeErr(w, http.StatusConflict, "Tugas Sedang terima akhir, Tidak dapat ke Worker Kirim pesan")
+		writeErr(w, http.StatusConflict, "Task is settling; cannot send a message to the Worker")
 		return
 	}
 
@@ -105,7 +105,7 @@ func (s *Server) sendWorkerMessage(w http.ResponseWriter, r *http.Request) {
 	}
 	if node == nil {
 		if inherited, sourceErr := t.Store.GetNodeWithSources(iid); sourceErr == nil && inherited != nil && inherited.Inherited {
-			writeErr(w, http.StatusConflict, "Baca hanya untuk Intent warisi, Kirim tidak dapat Worker Pesan")
+			writeErr(w, http.StatusConflict, "Inherited intents are read-only and cannot receive Worker messages")
 			return
 		}
 		writeErr(w, http.StatusNotFound, "intent not found")
@@ -116,7 +116,7 @@ func (s *Server) sendWorkerMessage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if node.State != "paused" {
-		writeErr(w, http.StatusConflict, "Dijeda hanya Worker Kirim pesan Dapat, Silakan Jeda dulu")
+		writeErr(w, http.StatusConflict, "Only a paused Worker accepts messages; pause it first")
 		return
 	}
 	agentMessage, ok := s.prepareChatMentionMessage(w, message)
